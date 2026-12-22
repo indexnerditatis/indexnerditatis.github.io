@@ -115,42 +115,7 @@ main{padding:28px 16px 48px}
 .ch[aria-current=true] .n{color:var(--gold)}
 .foot{color:var(--soft);font-size:13px;text-align:center;margin-top:8px}
 </style>
-<style>
-.app{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.app h2{font-size:20px;margin:0 0 6px;color:light-dark(var(--vi),#d6c2ec)}
-.app p{margin:0 0 10px;color:var(--soft);font-size:15px}
-.app ol{margin:0;padding-inline-start:20px;font-size:15px}
-.btn{background:var(--vi);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;margin:0 8px 8px 0}
-.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:default}
-.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
-.prog i{display:block;height:100%;width:0;background:var(--gold)}
-.dl{font-size:13px;color:var(--soft);margin-top:6px}
-.ok{color:var(--gold);font-weight:600}
-@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}}
-</style>
 <main class="wrap">
- <section class="app" id="app">
-  <div>
-   <h2>Instalar en el móvil o la tablet</h2>
-   <p id="instTxt">Añade el audiolibro a tu pantalla de inicio y se abrirá como una aplicación.</p>
-   <button class="btn" id="install" hidden>Instalar la aplicación</button>
-   <div id="ios" hidden>
-    <ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li></ol>
-   </div>
-   <div id="android" hidden>
-    <ol><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol>
-   </div>
-   <p id="installed" class="ok" hidden>La aplicación ya está instalada en este dispositivo.</p>
-  </div>
-  <div>
-   <h2>Escuchar sin conexión</h2>
-   <p>Descarga los capítulos en este dispositivo (59 MB en total) para escucharlos sin internet, por ejemplo en el avión.</p>
-   <button class="btn" id="dlAll">Descargar todo</button><button class="btn alt" id="dlDel">Borrar descargas</button>
-   <div class="prog"><i id="dlBar"></i></div>
-   <div class="dl" id="dlTxt"></div>
-  </div>
- </section>
  <div id="parts"></div>
  <p class="foot">Lectura con voz sintética. Se omiten notas al pie y números de página. La página recuerda por dónde ibas en este navegador.</p>
 </main>
@@ -175,7 +140,7 @@ const CH=[
  {f:"cap12",t:"La misión del Espíritu Santo",p:"Cuarta parte. El crecimiento de la Iglesia",d:22.5}
 ];
 const $=i=>document.getElementById(i),au=$("au"),KEY="danielou-contemplacion-v1";
-let st={cur:0,pos:{},rate:1},have=new Set();
+let st={cur:0,pos:{},rate:1};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
@@ -185,7 +150,7 @@ function render(){
  const groups=[];CH.forEach((c,i)=>{const g=c.p||"Inicio";let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(i)});
  $("parts").innerHTML=groups.map(G=>`<section class="part"><h2>${G.g}</h2><ul class="list">${G.items.map(i=>{
   const c=CH[i],pr=Math.min(100,((st.pos[i]||0)/(c.d*60))*100);
-  return `<li><button class="ch" data-i="${i}" ${i===st.cur?'aria-current="true"':''}><span class="n">${i===0?"·":i}</span><span><span class="t">${c.t}</span><span class="p"><i style="width:${pr.toFixed(1)}%"></i></span></span><span class="d">${have.has(i)?'<span class="ok" title="Descargado">✓</span> ':''}${mins(c.d)}</span></button></li>`}).join("")}</ul></section>`).join("");
+  return `<li><button class="ch" data-i="${i}" ${i===st.cur?'aria-current="true"':''}><span class="n">${i===0?"·":i}</span><span><span class="t">${c.t}</span><span class="p"><i style="width:${pr.toFixed(1)}%"></i></span></span><span class="d">${mins(c.d)}</span></button></li>`}).join("")}</ul></section>`).join("");
 }
 function label(){const c=CH[st.cur];$("now").innerHTML="";const b=document.createElement("b");b.textContent=c.t;$("now").append(c.p?c.p+" · ":"",b)}
 function load(i,autoplay){
@@ -240,50 +205,7 @@ if("mediaSession" in navigator){try{
  navigator.mediaSession.setActionHandler("previoustrack",()=>go(-1));navigator.mediaSession.setActionHandler("nexttrack",()=>go(1));
 }catch(e){}}
 
-// --- Aplicación instalable y descargas sin conexión ---
-const AC="contemplacion-audio-v1",SIZES=[1.2,3.9,4.9,3.7,5.6,6.2,5.0,4.7,4.9,3.6,5.9,4.3,5.2];
-const canSW="serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname);
-const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(!canSW){$("app").hidden=true}
-else{
- navigator.serviceWorker.register("sw.js").catch(()=>{});
- if(standalone){$("installed").hidden=false;$("instTxt").hidden=true}
- else if(isIOS)$("ios").hidden=false;
- else $("android").hidden=false;
- let deferred=null;
- addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").hidden=false;$("android").hidden=true});
- $("install").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("install").hidden=true};
- addEventListener("appinstalled",()=>{$("installed").hidden=false;$("install").hidden=true;$("android").hidden=true;$("instTxt").hidden=true});
-}
-async function refreshHave(){
- have=new Set();
- try{const c=await caches.open(AC);for(let i=0;i<CH.length;i++)if(await c.match(new URL(`audio/${CH[i].f}.mp3`,location.href).href))have.add(i)}catch(e){}
- const mb=[...have].reduce((s,i)=>s+SIZES[i],0);
- $("dlTxt").textContent=have.size?`${have.size} de ${CH.length} capítulos descargados (${mb.toFixed(0)} MB)`:"Nada descargado todavía.";
- $("dlBar").style.width=(have.size/CH.length*100)+"%";
- $("dlAll").textContent=have.size===CH.length?"Todo descargado":"Descargar todo";$("dlAll").disabled=have.size===CH.length;
- render();
-}
-$("dlAll").onclick=async()=>{
- $("dlAll").disabled=true;
- try{
-  try{await navigator.storage?.persist?.()}catch(e){}
-  const c=await caches.open(AC);
-  for(let i=0;i<CH.length;i++){
-   if(have.has(i))continue;
-   $("dlTxt").textContent=`Descargando ${i===0?"la introducción":"el capítulo "+i}…`;
-   const url=new URL(`audio/${CH[i].f}.mp3`,location.href).href;
-   const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
-   await c.put(url,r);have.add(i);$("dlBar").style.width=(have.size/CH.length*100)+"%";
-  }
- }catch(e){$("dlTxt").textContent="La descarga se interrumpió. Comprueba la conexión y vuelve a pulsar «Descargar todo»: seguirá donde se quedó.";$("dlAll").disabled=false;return}
- refreshHave();
-};
-$("dlDel").onclick=async()=>{try{await caches.delete(AC)}catch(e){}refreshHave()};
-
 render();label();
-if(canSW)refreshHave();
 const p=st.pos[st.cur]||0;
 if(p>0){$("cur").textContent=fmt(p);$("now").append(" — continuar en "+fmt(p))}
 }
